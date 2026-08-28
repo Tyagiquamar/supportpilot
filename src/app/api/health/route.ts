@@ -2,12 +2,16 @@ import { query } from "@/lib/db";
 import { getConfig } from "@/lib/config";
 import { getProvider } from "@/lib/llm";
 import { isVecEnabled } from "@/lib/retriever";
+import { isDemoMode } from "@/lib/demo";
 import { handleRoute, jsonOk } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request): Promise<Response> {
   return handleRoute(req, async () => {
+    if (isDemoMode()) {
+      return jsonOk({ ok: true, db: false, demo: true, provider: "mock-fixtures", pgvector: false, realExecutionEnabled: false });
+    }
     let db = false;
     try {
       await query(`SELECT 1`);

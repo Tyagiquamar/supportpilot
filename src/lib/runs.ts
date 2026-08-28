@@ -2,6 +2,19 @@ import { query, queryOne, getPool } from "./db";
 import { getConfig } from "./config";
 import { runTool } from "./tools/registry";
 import { conflict, notFound } from "./errors";
+import { isDemoMode } from "./demo";
+import {
+  demoDecideAction,
+  demoExecuteAction,
+  demoFinalizeRun,
+  demoGetRunComposite,
+  demoLatestRunForTicket,
+  demoListAuditEvents,
+  demoListEvalRuns,
+  demoListPendingActions,
+  demoSaveFeedback,
+} from "./demo/store";
+import { getUser } from "./repo";
 import type {
   ActionStatus,
   EvidenceRef,
@@ -149,6 +162,7 @@ function mapAction(r: Record<string, unknown>): SuggestedAction {
 }
 
 export async function getRunComposite(runId: string): Promise<RunResult | null> {
+  if (isDemoMode()) return demoGetRunComposite(runId);
   const row = await queryOne<RunRow>(`SELECT * FROM agent_runs WHERE id = $1`, [runId]);
   if (!row) return null;
   const spanRows = await query<Record<string, unknown>>(
@@ -211,6 +225,7 @@ export async function getRunComposite(runId: string): Promise<RunResult | null> 
 }
 
 export async function latestRunForTicket(ticketId: string): Promise<RunResult | null> {
+  if (isDemoMode()) return demoLatestRunForTicket(ticketId);
   const r = await queryOne<{ id: string }>(
     `SELECT id FROM agent_runs WHERE ticket_id = $1 ORDER BY created_at DESC LIMIT 1`,
     [ticketId],
@@ -229,6 +244,7 @@ export async function decideAction(
   actorName: string,
   decision: "approve" | "reject",
 ): Promise<DecisionResult> {
+  if (isDemoMode()) return demoDecideAction(actionId, actorId, actorName, decision);
   const cfg = getConfig();
   void cfg;
   const client = await getPool().connect();
@@ -298,6 +314,7 @@ export async function executeAction(
   actorId: string,
   actorName: string,
 ): Promise<DecisionResult & { simulated: boolean }> {
+  if (isDemoMode()) return demoExecuteAction(actionId, actorId, actorName);
   const client = await getPool().connect();
   try {
     await client.query("BEGIN");
@@ -351,6 +368,7 @@ export async function executeAction(
 }
 
 export async function listPendingActions(): Promise<Array<SuggestedAction & { ticketRef: string; ticketSubject: string }>> {
+  if (isDemoMode()) return demoListPendingActions();
   const rows = await query<Record<string, unknown>>(
     `SELECT sa.*, u.name AS decided_by_name, t.ref AS ticket_ref, t.subject AS ticket_subject
      FROM suggested_actions sa
@@ -372,6 +390,11 @@ export async function finalizeRun(
   actorId: string,
   closeTicket: boolean,
 ): Promise<void> {
+  if (isDemoMode()) {
+    const user = await getUser(actorId);
+    demoFinalizeRun(runId, response, user ?? { id: actorId, name: "unknown", email: "", role: "agent" }, closeTicket);
+    return;
+  }
   const run = await queryOne<{ ticket_id: string }>(`SELECT ticket_id FROM agent_runs WHERE id=$1`, [runId]);
   if (!run) throw notFound("Run not found");
   await query(
@@ -396,6 +419,10 @@ export async function saveFeedback(input: {
   note: string;
   userId: string;
 }): Promise<void> {
+  if (isDemoMode()) {
+    demoSaveFeedback(input);
+    return;
+  }
   const run = await queryOne<{ id: string }>(`SELECT id FROM agent_runs WHERE id=$1`, [input.runId]);
   if (!run) throw notFound("Run not found");
   await query(
@@ -418,6 +445,7 @@ export async function saveEvalRun(input: {
 }
 
 export async function listEvalRuns(limit = 10): Promise<Array<Record<string, unknown>>> {
+  if (isDemoMode()) return demoListEvalRuns(limit);
   return query<Record<string, unknown>>(
     `SELECT id, dataset_version, metrics, duration_ms, created_at FROM eval_runs ORDER BY created_at DESC LIMIT $1`,
     [limit],
@@ -425,6 +453,7 @@ export async function listEvalRuns(limit = 10): Promise<Array<Record<string, unk
 }
 
 export async function listAuditEvents(limit = 50): Promise<Array<Record<string, unknown>>> {
+  if (isDemoMode()) return demoListAuditEvents(limit);
   return query<Record<string, unknown>>(
     `SELECT * FROM audit_events ORDER BY created_at DESC LIMIT $1`,
     [limit],

@@ -117,7 +117,7 @@ export function EvalsClient({ history, canRun }: { history: HistoryRow[]; canRun
           <tbody>
             {history.map((h) => (
               <tr key={h.id}>
-                <td className="mono">{new Date(h.created_at).toLocaleString()}</td>
+                <td className="mono">{new Date(h.created_at).toLocaleString("en-US", { timeZone: "UTC", hour12: false })} UTC</td>
                 <td className="mono">{h.dataset_version}</td>
                 <td>{pct(h.metrics.taskSuccessRate)}</td>
                 <td>{pct(h.metrics.wrongActionRate)}</td>

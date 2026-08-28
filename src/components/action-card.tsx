@@ -114,7 +114,7 @@ export function ActionCard({
       {action.decidedAt && action.decidedByName ? (
         <div className="decided">
           Decision by <b>{action.decidedByName}</b> at{" "}
-          <span className="mono">{new Date(action.decidedAt).toLocaleString()}</span>
+          <span className="mono">{new Date(action.decidedAt).toLocaleString("en-US", { timeZone: "UTC", hour12: false })} UTC</span>
         </div>
       ) : null}
       {action.status.startsWith("executed") && action.executedResult ? (

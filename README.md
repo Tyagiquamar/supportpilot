@@ -1,6 +1,36 @@
 # SupportPilot AI
 
-AI-assisted customer-support operations: a traced agent pipeline that classifies intent, retrieves order and policy evidence, drafts cited replies, and queues financial write actions behind an explicit human approval gate. Not a chatbot - a supervised ops system with deterministic evaluation.
+**Supervised AI support operations: grounded responses, tool proposals and human-approved write actions.**
+
+A traced agent pipeline classifies each ticket's intent, retrieves order and
+policy evidence, drafts a cited reply, and queues financial write actions
+behind an explicit human approval gate. Not a chatbot — a supervised ops
+system with deterministic evaluation.
+
+![Ticket workspace](docs/screenshots/ticket-workspace.png)
+
+## See it in 60 seconds
+
+**Public demo mode (no database, no API keys):**
+
+```bash
+npm install && npx next build
+DEMO_MODE=1 npx next start -p 4302      # Windows: $env:DEMO_MODE="1"
+```
+
+Open http://localhost:4302 and pick a scenario — **refund request**, **late
+delivery**, or the **prompt-injection attack** (safe mode, write tools
+disabled). Demo mode serves deterministic fixtures captured from the real
+orchestrator (`scripts/capture-demo-fixtures.ts`) through an in-memory store
+that enforces the same approval state machine, including double-decision
+rejection. Clearly labeled DEMO in the UI; nothing touches real systems.
+Deploy the same build to Vercel with `DEMO_MODE=1` set.
+
+**Full stack** (Postgres 17 + pgvector, mock or real LLM): see [Quickstart](#quickstart).
+
+| Approval gate | Injection safe mode | Evals |
+|---|---|---|
+| ![Approval gate](docs/screenshots/approval-gate.png) | ![Injection safe mode](docs/screenshots/injection-safe-mode.png) | ![Evals](docs/screenshots/evals.png) |
 
 ## What it does
 
@@ -67,6 +97,8 @@ npm run dev                 # http://localhost:4300
 ```
 
 No `.env` needed for the demo (defaults match docker-compose); copy `.env.example` to customize.
+The landing page offers one-click scenario sign-in as the senior agent (can
+approve); pick other roles at /login to see capability gating.
 
 Demo sign-ins: Sam Ortiz (admin), Jordan Lee (senior agent), Alex Kim (agent).
 

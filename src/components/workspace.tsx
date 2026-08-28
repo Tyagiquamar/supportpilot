@@ -159,10 +159,12 @@ export function Workspace({ ticket, customer, orders, initialRun, viewer }: Prop
         </div>
       ) : null}
 
-      {/* ---- left rail: context ---- */}
+      {/* ---- left rail: customer request + context ---- */}
       <div className="stack ws-context">
         <div className="card">
-          <h3>Ticket</h3>
+          <h3>
+            <span className="step">1</span> Customer request
+          </h3>
           <dl className="kv">
             <dt>Ref</dt>
             <dd>{ticket.ref}</dd>
@@ -233,7 +235,9 @@ export function Workspace({ ticket, customer, orders, initialRun, viewer }: Prop
 
         <div className="card">
           <div className="row spread mb8">
-            <h3 style={{ margin: 0 }}>Draft response</h3>
+            <h3 style={{ margin: 0 }}>
+              <span className="step">3</span> Grounded draft
+            </h3>
             <button
               className="btn primary"
               disabled={busy !== null}
@@ -401,10 +405,12 @@ export function Workspace({ ticket, customer, orders, initialRun, viewer }: Prop
         </div>
       </div>
 
-      {/* ---- right rail: trace + actions + evidence ---- */}
+      {/* ---- right rail: human gate, evidence, then technical trace (collapsed) ---- */}
       <div className="stack">
         <div className="card">
-          <h3>Suggested actions · write gate</h3>
+          <h3>
+            <span className="step">4</span> Proposed actions · human gate
+          </h3>
           {!run || run.suggestedActions.length === 0 ? (
             <div className="empty">
               No write actions proposed.
@@ -426,7 +432,9 @@ export function Workspace({ ticket, customer, orders, initialRun, viewer }: Prop
         {run ? (
           <>
             <div className="card">
-              <h3>Evidence ({run.evidence.length})</h3>
+              <h3>
+                <span className="step">2</span> Evidence ({run.evidence.length})
+              </h3>
               {(["order", "policy", "inventory"] as const).map((kind) =>
                 (evidenceByKind[kind] ?? []).map((e) => (
                   <div key={`${e.kind}:${e.refId}`} className="evidence-item">
@@ -446,10 +454,13 @@ export function Workspace({ ticket, customer, orders, initialRun, viewer }: Prop
                 )),
               )}
             </div>
-            <div className="card">
-              <h3>Agent trace ({run.spans.length} steps)</h3>
+            <details className="card trace-details">
+              <summary>
+                Technical trace ({run.spans.length} steps) — classify, tool calls, retrieval, grounding,
+                tokens & cost
+              </summary>
               <Trace spans={run.spans} />
-            </div>
+            </details>
           </>
         ) : null}
       </div>

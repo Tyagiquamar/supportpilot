@@ -1,4 +1,15 @@
 import { query, queryOne } from "./db";
+import { isDemoMode } from "./demo";
+import {
+  demoGetCustomer,
+  demoGetTicket,
+  demoGetTicketByRef,
+  demoGetUser,
+  demoListOrdersForCustomer,
+  demoListPolicies,
+  demoListTickets,
+  demoListUsers,
+} from "./demo/store";
 import type {
   Customer,
   InventoryInfo,
@@ -42,11 +53,13 @@ function mapTicket(r: TicketRow): Ticket {
 }
 
 export async function getTicket(id: string): Promise<Ticket | null> {
+  if (isDemoMode()) return demoGetTicket(id);
   const r = await queryOne<TicketRow>(`SELECT * FROM tickets WHERE id = $1`, [id]);
   return r ? mapTicket(r) : null;
 }
 
 export async function getTicketByRef(ref: string): Promise<Ticket | null> {
+  if (isDemoMode()) return demoGetTicketByRef(ref);
   const r = await queryOne<TicketRow>(`SELECT * FROM tickets WHERE ref = $1`, [ref]);
   return r ? mapTicket(r) : null;
 }
@@ -60,6 +73,11 @@ export async function listTickets(opts: {
   limit?: number;
   cursor?: string | null;
 }): Promise<{ items: TicketListItem[]; nextCursor: string | null }> {
+  if (isDemoMode()) {
+    const { items } = demoListTickets(opts);
+    const filtered = opts.status ? items.filter((t) => t.status === opts.status) : items;
+    return { items: filtered as TicketListItem[], nextCursor: null };
+  }
   const limit = Math.min(opts.limit ?? 25, 100);
   let cursorTs: string | null = null;
   let cursorId: string | null = null;
@@ -104,6 +122,7 @@ export async function listTickets(opts: {
 }
 
 export async function getCustomer(id: string): Promise<Customer | null> {
+  if (isDemoMode()) return demoGetCustomer(id);
   const r = await queryOne<Record<string, unknown>>(`SELECT * FROM customers WHERE id = $1`, [id]);
   if (!r) return null;
   return {
@@ -117,6 +136,7 @@ export async function getCustomer(id: string): Promise<Customer | null> {
 }
 
 export async function getUser(id: string): Promise<User | null> {
+  if (isDemoMode()) return demoGetUser(id);
   const r = await queryOne<Record<string, unknown>>(`SELECT * FROM users WHERE id = $1`, [id]);
   if (!r) return null;
   return {
@@ -128,6 +148,7 @@ export async function getUser(id: string): Promise<User | null> {
 }
 
 export async function listUsers(): Promise<User[]> {
+  if (isDemoMode()) return demoListUsers();
   const rows = await query<Record<string, unknown>>(`SELECT * FROM users ORDER BY name`);
   return rows.map((r) => ({
     id: r.id as string,
@@ -205,6 +226,7 @@ export async function getOrderByNumber(orderNumber: string): Promise<Order | nul
 }
 
 export async function listOrdersForCustomer(customerId: string, limit = 5): Promise<Order[]> {
+  if (isDemoMode()) return demoListOrdersForCustomer(customerId, limit);
   const rows = await query<OrderRow>(
     `SELECT * FROM orders WHERE customer_id = $1 ORDER BY placed_at DESC LIMIT $2`,
     [customerId, limit],
@@ -265,6 +287,7 @@ function mapPolicy(r: PolicyRow): PolicyChunk {
 }
 
 export async function listPolicies(): Promise<PolicyChunk[]> {
+  if (isDemoMode()) return demoListPolicies();
   const rows = await query<PolicyRow>(`SELECT id, code, doc, title, body, tags, updated_at FROM policies ORDER BY code`);
   return rows.map(mapPolicy);
 }

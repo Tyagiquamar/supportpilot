@@ -6,6 +6,7 @@
     "dev": "next dev -p 4300",
     "build": "next build",
     "start": "next start -p 4300",
+    "start:demo": "next start -p 4302",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:up": "docker compose up -d db",
