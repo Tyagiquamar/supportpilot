@@ -70,7 +70,7 @@ export function ActionCard({
     <div className="action-card gate">
       <div className="action-top">
         <span className="tool-name">{action.tool}</span>
-        <span className={`chip bad`}>WRITE · approval required</span>
+        <span className={`chip warn`}>WRITE · approval required</span>
         <span className={`chip ${status.cls}`} style={{ marginLeft: "auto" }}>
           {status.label}
         </span>

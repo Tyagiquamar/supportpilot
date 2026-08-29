@@ -1,14 +1,14 @@
 :root {
-  --bg: #0b0f14;
-  --panel: #10151c;
-  --panel-2: #151b24;
-  --panel-3: #1a2230;
-  --border: #232c39;
-  --text: #e6edf3;
-  --muted: #93a1b0;
+  --bg: #0c1015;
+  --panel: #12171d;
+  --panel-2: #181e26;
+  --panel-3: #1c232e;
+  --border: #29313b;
+  --text: #e7edf3;
+  --muted: #94a0ad;
   --dim: #647487;
-  --accent: #58a6ff;
-  --accent-dim: #1f3a5f;
+  --accent: #3b82f6;
+  --accent-dim: rgba(59, 130, 246, 0.13);
   --good: #3fb950;
   --warn: #d29922;
   --bad: #f85149;
@@ -38,16 +38,28 @@ a:hover {
   text-decoration: underline;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
 .topbar {
   display: flex;
   align-items: center;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   padding: 10px 24px;
   border-bottom: 1px solid var(--border);
   background: var(--panel);
   position: sticky;
   top: 0;
   z-index: 50;
+}
+@media (max-width: 800px) {
+  .topbar { gap: 6px 12px; padding: 8px 12px; }
+  .topnav { order: 3; flex-basis: 100%; overflow-x: auto; }
+  .container { padding: 16px 12px; }
 }
 .logo {
   font-weight: 700;
@@ -65,8 +77,20 @@ a:hover {
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  background: linear-gradient(135deg, var(--accent), #7ee787);
+  background: var(--accent);
   display: inline-block;
+  position: relative;
+}
+.logo .bolt::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  width: 3px;
+  height: 10px;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 5px 0 0 #fff;
 }
 .topnav {
   display: flex;
@@ -125,7 +149,7 @@ a:hover {
 .card {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 16px;
 }
 .card h3 {
@@ -146,7 +170,7 @@ a:hover {
 .metric {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 14px 16px;
 }
 .metric .label {
@@ -171,6 +195,11 @@ a:hover {
 table.data {
   width: 100%;
   border-collapse: collapse;
+}
+/* narrow viewports: scroll the table inside its card instead of breaking page width */
+.card:has(> table.data) { overflow-x: auto; }
+@media (max-width: 800px) {
+  table.data { min-width: 600px; }
 }
 table.data th {
   text-align: left;
@@ -213,7 +242,7 @@ table.data tr:hover td {
   background: var(--panel-3);
   color: var(--text);
   padding: 7px 14px;
-  border-radius: 7px;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -250,7 +279,7 @@ table.data tr:hover td {
   border: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
   background: rgba(248, 81, 73, 0.08);
   color: #ffb3ad;
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 12px 16px;
   margin-bottom: 16px;
   font-size: 13px;
@@ -355,10 +384,7 @@ table.data tr:hover td {
   border-radius: 50%;
   background: var(--border);
 }
-.trace-step.kind-classify::before { background: #bc8cff; }
-.trace-step.kind-tool::before { background: var(--accent); }
-.trace-step.kind-retrieve::before { background: #39c5cf; }
-.trace-step.kind-draft::before { background: #7ee787; }
+/* color carries meaning only for warning / guard steps */
 .trace-step.kind-score::before { background: var(--warn); }
 .trace-step.kind-guard::before { background: var(--bad); }
 .trace-head {
@@ -429,13 +455,13 @@ table.data tr:hover td {
 
 .action-card {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 12px;
   margin-bottom: 12px;
   background: var(--panel-2);
 }
 .action-card.gate {
-  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
 }
 .action-top {
   display: flex;
@@ -522,8 +548,9 @@ table.data tr:hover td {
 @media (max-width: 900px) { .scenario-grid { grid-template-columns: 1fr; } }
 .scenario-card {
   display: flex; flex-direction: column; gap: 8px; text-align: left;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
   padding: 16px; cursor: pointer; color: var(--text); font: inherit;
+  transition: border-color 0.15s ease;
 }
 .scenario-card:hover { border-color: var(--accent); }
 .scenario-card.danger:hover { border-color: var(--bad); }

@@ -3,15 +3,6 @@
 import { useState } from "react";
 import type { TraceSpan } from "@/lib/domain";
 
-const KIND_COLORS: Record<string, string> = {
-  classify: "#bc8cff",
-  tool: "#58a6ff",
-  retrieve: "#39c5cf",
-  draft: "#7ee787",
-  score: "#d29922",
-  guard: "#f85149",
-};
-
 export function Trace({ spans }: { spans: TraceSpan[] }) {
   const [open, setOpen] = useState<Set<number>>(new Set());
 
@@ -29,7 +20,6 @@ export function Trace({ spans }: { spans: TraceSpan[] }) {
       {spans.map((s) => (
         <div key={s.seq} className={`trace-step kind-${s.kind}`}>
           <div className="trace-head" onClick={() => toggle(s.seq)}>
-            <span style={{ color: KIND_COLORS[s.kind] ?? "var(--muted)" }}>●</span>
             <span className="trace-name">{s.name}</span>
             <span className="chip" style={{ fontSize: 10 }}>
               {s.kind}
