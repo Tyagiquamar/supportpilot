@@ -40,7 +40,7 @@ const EnvSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional().default(""),
   ANTHROPIC_MODEL: z.string().default("claude-3-5-sonnet-latest"),
   GEMINI_API_KEY: z.string().optional().default(""),
-  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  GEMINI_MODEL: z.string().default("gemini-3.6-flash"),
   MOCK_PRICE_IN_PER_MTOK: z.coerce.number().int().nonnegative().default(150),
   MOCK_PRICE_OUT_PER_MTOK: z.coerce.number().int().nonnegative().default(600),
   ALLOW_REAL_EXECUTION: z
