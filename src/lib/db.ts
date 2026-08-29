@@ -3,8 +3,13 @@ import { getConfig } from "./config";
 
 function createPool(): Pool {
   const cfg = getConfig();
+  // Hosted Postgres providers (Aiven et al.) use provider CA certs that fail
+  // default chain verification; honor sslmode=require but skip chain pinning.
+  const needsSsl = /[?&]sslmode=(require|verify-ca|verify-full)/.test(cfg.DATABASE_URL);
+  const connectionString = cfg.DATABASE_URL.replace(/[?&]sslmode=[^&]*/g, "").replace(/\?$/, "");
   return new Pool({
-    connectionString: cfg.DATABASE_URL,
+    connectionString,
+    ssl: needsSsl ? { rejectUnauthorized: false } : undefined,
     max: 5,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 8_000,
