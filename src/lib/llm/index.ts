@@ -1,7 +1,7 @@
 import { getConfig } from "../config";
 import { logWarn } from "../logger";
 import { MockProvider } from "./mock";
-import { AnthropicProvider, OpenAiProvider } from "./providers";
+import { AnthropicProvider, GeminiProvider, OpenAiProvider } from "./providers";
 import type { LlmProvider } from "./types";
 
 const g = globalThis as unknown as { __spProvider?: LlmProvider };
@@ -15,6 +15,8 @@ export function getProvider(): LlmProvider {
       provider = new OpenAiProvider();
     } else if (cfg.LLM_PROVIDER === "anthropic" && cfg.ANTHROPIC_API_KEY) {
       provider = new AnthropicProvider();
+    } else if (cfg.LLM_PROVIDER === "gemini" && cfg.GEMINI_API_KEY) {
+      provider = new GeminiProvider();
     }
   } catch (err) {
     logWarn("llm.provider.init_failed", { err: String(err) });

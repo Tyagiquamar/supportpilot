@@ -33,12 +33,14 @@ const EnvSchema = z.object({
     .string()
     .min(1)
     .default("postgresql://supportpilot:supportpilot@localhost:28777/supportpilot"),
-  LLM_PROVIDER: z.enum(["mock", "openai", "anthropic"]).default("mock"),
+  LLM_PROVIDER: z.enum(["mock", "openai", "anthropic", "gemini"]).default("mock"),
   OPENAI_API_KEY: z.string().optional().default(""),
   OPENAI_BASE_URL: z.string().default("https://api.openai.com/v1"),
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   ANTHROPIC_API_KEY: z.string().optional().default(""),
   ANTHROPIC_MODEL: z.string().default("claude-3-5-sonnet-latest"),
+  GEMINI_API_KEY: z.string().optional().default(""),
+  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
   MOCK_PRICE_IN_PER_MTOK: z.coerce.number().int().nonnegative().default(150),
   MOCK_PRICE_OUT_PER_MTOK: z.coerce.number().int().nonnegative().default(600),
   ALLOW_REAL_EXECUTION: z

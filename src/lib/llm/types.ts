@@ -16,7 +16,7 @@ export type CompletionResult = {
 };
 
 export interface LlmProvider {
-  readonly name: "mock" | "openai" | "anthropic";
+  readonly name: "mock" | "openai" | "anthropic" | "gemini";
   complete(req: CompletionRequest): Promise<CompletionResult>;
 }
 

@@ -58,6 +58,52 @@ export class OpenAiProvider implements LlmProvider {
   }
 }
 
+export class GeminiProvider implements LlmProvider {
+  readonly name = "gemini" as const;
+
+  async complete(req: CompletionRequest): Promise<CompletionResult> {
+    const cfg = getConfig();
+    const started = Date.now();
+    const body = {
+      systemInstruction: { parts: [{ text: req.system }] },
+      contents: req.messages.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }],
+      })),
+      generationConfig: {
+        temperature: req.temperature ?? 0.2,
+        maxOutputTokens: req.maxTokens ?? 900,
+      },
+    };
+    const data = (await fetchJson(
+      `https://generativelanguage.googleapis.com/v1beta/models/${cfg.GEMINI_MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": cfg.GEMINI_API_KEY,
+        },
+        body: JSON.stringify(body),
+      },
+    )) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+      modelVersion?: string;
+    };
+    const text =
+      data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
+    return {
+      text,
+      tokensIn:
+        data.usageMetadata?.promptTokenCount ??
+        estimateTokens(req.system + req.messages.map((m) => m.content).join("\n")),
+      tokensOut: data.usageMetadata?.candidatesTokenCount ?? estimateTokens(text),
+      latencyMs: Date.now() - started,
+      model: data.modelVersion ?? cfg.GEMINI_MODEL,
+    };
+  }
+}
+
 export class AnthropicProvider implements LlmProvider {
   readonly name = "anthropic" as const;
 
